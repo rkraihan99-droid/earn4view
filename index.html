@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Earn4ViewBot</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <style>
+    body {
+      background: #0d0d0d;
+      font-family: "Poppins", sans-serif;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 400px;
+      margin: auto;
+      text-align: center;
+      padding: 20px;
+    }
+    .profile {
+      background: linear-gradient(145deg, #111, #1e1e1e);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px #111;
+    }
+    .avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #9333ea, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: bold;
+      margin: 0 auto 10px;
+    }
+    .verified {
+      color: #3b82f6;
+      font-size: 16px;
+    }
+    .balance {
+      background: #2563eb;
+      color: #fff;
+      display: inline-block;
+      padding: 8px 20px;
+      border-radius: 10px;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .card {
+      background: #1a1a1a;
+      border-radius: 12px;
+      width: 48%;
+      padding: 15px 0;
+    }
+    .card p {
+      margin: 5px 0;
+      color: #9ca3af;
+    }
+    .progress-bar {
+      width: 80%;
+      height: 5px;
+      background: #333;
+      border-radius: 5px;
+      margin: 5px auto;
+    }
+    .progress-fill {
+      width: 10%;
+      height: 100%;
+      background: #3b82f6;
+      border-radius: 5px;
+    }
+    .refer-box {
+      background: #111;
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 25px;
+      text-align: left;
+    }
+    .refer-box h4 {
+      color: #60a5fa;
+    }
+    .refer-btn {
+      display: inline-block;
+      background: #10b981;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      margin-top: 10px;
+      text-decoration: none;
+    }
+    .ref-link {
+      background: #1f1f1f;
+      padding: 10px;
+      border-radius: 8px;
+      word-wrap: break-word;
+      color: #60a5fa;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      background: #1a1a1a;
+      padding: 10px 0;
+      border-top: 1px solid #333;
+    }
+    .bottom-nav div {
+      color: #9ca3af;
+      font-size: 14px;
+    }
+    .active {
+      color: #3b82f6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="profile">
+      <div class="avatar" id="userLetter">N</div>
+      <h2 id="userName">User</h2>
+      <div class="balance">ব্যালেন্স: <span id="balance">0</span> TAKA 💰</div>
+    </div>
+
+    <div class="stats">
+      <div class="card">
+        <h3>Ad</h3>
+        <p>দৈনিক বিজ্ঞাপন দেখা</p>
+        <p id="ads">0/10</p>
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+      </div>
+      <div class="card">
+        <h3>👥</h3>
+        <p>মোট রেফার</p>
+        <p id="refCount">0</p>
+      </div>
+    </div>
+
+    <div class="refer-box">
+      <h4>বন্ধুকে রেফার করুন এবং আয় করুন</h4>
+      <p>আপনার বন্ধু সাইন আপ করলে আপনি পাবেন 80 TAKA বোনাস।</p>
+      <a href="#" class="refer-btn">প্রতি রেফারে 80 TAKA বোনাস</a>
+      <div class="ref-link" id="refLink"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="active">🏠 হোম</div>
+    <div>📞 সাপোর্ট</div>
+    <div>💸 টাকা</div>
+    <div>👥 ইনভাইট</div>
+  </div>
+
+  <script>
+    // === 1. Firebase Config ===
+    const firebaseConfig = {
+  apiKey: "AIzaSyC7jdF7qCyUj7cZa69u3jFN-KxYdf8bWfQ",
+  authDomain: "earn4viewbot-16fde.firebaseapp.com",
+  databaseURL: "https://earn4viewbot-16fde-default-rtdb.firebaseio.com",
+  projectId: "earn4viewbot-16fde",
+  storageBucket: "earn4viewbot-16fde.firebasestorage.app",
+  messagingSenderId: "696853740847",
+  appId: "1:696853740847:web:21e09cd49ee665555f75da",
+  measurementId: "G-51VV8QJR17"
+};
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // === 2. Telegram User Info ===
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    const user = tg.initDataUnsafe?.user || { id: 1234, first_name: "NoYoN" };
+
+    // === 3. Load Data from Firebase ===
+    const userRef = db.ref("users/" + user.id);
+    userRef.on("value", (snapshot) => {
+      const data = snapshot.val() || { balance: 0, ads: 0, ref: 0 };
+      document.getElementById("userName").innerText = user.first_name;
+      document.getElementById("userLetter").innerText = user.first_name[0].toUpperCase();
+      document.getElementById("balance").innerText = data.balance;
+      document.getElementById("ads").innerText = data.ads + "/10";
+      document.getElementById("refCount").innerText = data.ref;
+      document.getElementById("progress").style.width = (data.ads * 10) + "%";
+      document.getElementById("refLink").innerText = "https://t.me/earn4viewbot/app?startapp=" + user.id;
+    });
+  </script>
+</body>
+</html>
